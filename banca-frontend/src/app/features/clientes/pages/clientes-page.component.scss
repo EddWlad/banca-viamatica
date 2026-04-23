@@ -1,0 +1,20 @@
+.actions-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-active {
+  color: #166534;
+  font-weight: 600;
+}
+
+.status-inactive {
+  color: #991b1b;
+  font-weight: 600;
+}
+
+.empty-state mat-icon {
+  display: inline-flex;
+  margin-bottom: 8px;
+}

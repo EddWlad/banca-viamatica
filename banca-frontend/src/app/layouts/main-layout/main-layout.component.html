@@ -1,0 +1,36 @@
+<div class="layout-shell">
+  <mat-toolbar class="main-toolbar">
+    <div class="brand-wrap">
+      <span class="brand-badge">VB</span>
+      <div>
+        <h1>Banca Viamatica</h1>
+        <p>Panel operativo</p>
+      </div>
+    </div>
+
+    <nav class="desktop-nav">
+      @for (item of navItems; track item.path) {
+        <a mat-button [routerLink]="item.path" routerLinkActive="nav-active">
+          <mat-icon>{{ item.icon }}</mat-icon>
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+
+    <button mat-icon-button [matMenuTriggerFor]="mobileMenu" class="mobile-menu-trigger" aria-label="Menu">
+      <mat-icon>menu</mat-icon>
+    </button>
+    <mat-menu #mobileMenu="matMenu">
+      @for (item of navItems; track item.path) {
+        <button mat-menu-item [routerLink]="item.path">
+          <mat-icon>{{ item.icon }}</mat-icon>
+          <span>{{ item.label }}</span>
+        </button>
+      }
+    </mat-menu>
+  </mat-toolbar>
+
+  <main class="content-wrap">
+    <router-outlet></router-outlet>
+  </main>
+</div>

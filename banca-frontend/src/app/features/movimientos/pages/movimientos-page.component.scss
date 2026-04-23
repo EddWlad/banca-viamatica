@@ -1,0 +1,20 @@
+.actions-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+td small {
+  display: block;
+  color: #64748b;
+}
+
+.credit {
+  color: #166534;
+  font-weight: 600;
+}
+
+.debit {
+  color: #b91c1c;
+  font-weight: 600;
+}

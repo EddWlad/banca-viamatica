@@ -1,0 +1,113 @@
+<header class="page-header">
+  <div>
+    <h2 class="page-title">Reportes</h2>
+    <p class="page-subtitle">Estado de cuenta por cliente y rango de fechas con totales de creditos y debitos.</p>
+  </div>
+</header>
+
+<mat-card class="data-card report-filter-card">
+  <mat-card-content>
+    <form [formGroup]="filterForm" class="filters-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Cliente</mat-label>
+        <mat-select formControlName="clienteId">
+          @for (cliente of clientesCatalog; track cliente.id) {
+            <mat-option [value]="cliente.clienteId">{{ cliente.nombre }} ({{ cliente.clienteId }})</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Fecha inicio</mat-label>
+        <input matInput type="date" formControlName="fechaInicio" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Fecha fin</mat-label>
+        <input matInput type="date" formControlName="fechaFin" />
+      </mat-form-field>
+
+      <div class="actions-group">
+        <button mat-flat-button color="primary" type="button" (click)="generateReport()">
+          <mat-icon>analytics</mat-icon>
+          Generar reporte
+        </button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>
+
+@if (loading) {
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+}
+
+@if (reporte) {
+  <mat-card class="data-card report-summary">
+    <mat-card-content>
+      <div class="summary-header">
+        <div>
+          <h3>{{ reporte.clienteNombre }}</h3>
+          <p>{{ reporte.clienteId }} - {{ reporte.fechaInicio }} a {{ reporte.fechaFin }}</p>
+        </div>
+        <div class="summary-totals">
+          <div>
+            <label>Total creditos</label>
+            <strong>{{ reporte.totalCreditos | currency: 'USD' }}</strong>
+          </div>
+          <div>
+            <label>Total debitos</label>
+            <strong class="debit">{{ reporte.totalDebitos | currency: 'USD' }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="accounts-grid">
+        @for (cuenta of reporte.cuentas; track cuenta.numeroCuenta) {
+          <article class="account-card">
+            <header>
+              <h4>Cuenta {{ cuenta.numeroCuenta }} ({{ cuenta.tipoCuenta }})</h4>
+              <span [class.status-active]="cuenta.estado" [class.status-inactive]="!cuenta.estado">
+                {{ cuenta.estado ? 'Activa' : 'Inactiva' }}
+              </span>
+            </header>
+
+            <section class="account-totals">
+              <span>Saldo inicial: {{ cuenta.saldoInicial | currency: 'USD' }}</span>
+              <span>Saldo actual: {{ cuenta.saldoActual | currency: 'USD' }}</span>
+              <span>Creditos: {{ cuenta.totalCreditos | currency: 'USD' }}</span>
+              <span>Debitos: {{ cuenta.totalDebitos | currency: 'USD' }}</span>
+            </section>
+
+            @if (cuenta.movimientos.length > 0) {
+              <div class="table-wrap">
+                <table mat-table [dataSource]="cuenta.movimientos">
+                  <ng-container matColumnDef="fecha">
+                    <th mat-header-cell *matHeaderCellDef>Fecha</th>
+                    <td mat-cell *matCellDef="let item">{{ item.fecha | date: 'dd/MM/yyyy HH:mm' }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="tipoMovimiento">
+                    <th mat-header-cell *matHeaderCellDef>Tipo</th>
+                    <td mat-cell *matCellDef="let item">{{ item.tipoMovimiento }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="movimiento">
+                    <th mat-header-cell *matHeaderCellDef>Movimiento</th>
+                    <td mat-cell *matCellDef="let item">{{ item.movimiento | currency: 'USD' }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="saldoDisponible">
+                    <th mat-header-cell *matHeaderCellDef>Saldo disponible</th>
+                    <td mat-cell *matCellDef="let item">{{ item.saldoDisponible | currency: 'USD' }}</td>
+                  </ng-container>
+
+                  <tr mat-header-row *matHeaderRowDef="['fecha', 'tipoMovimiento', 'movimiento', 'saldoDisponible']"></tr>
+                  <tr mat-row *matRowDef="let row; columns: ['fecha', 'tipoMovimiento', 'movimiento', 'saldoDisponible']"></tr>
+                </table>
+              </div>
+            } @else {
+              <p class="no-movements">No hay movimientos para esta cuenta en el rango seleccionado.</p>
+            }
+          </article>
+        }
+      </div>
+    </mat-card-content>
+  </mat-card>
+}

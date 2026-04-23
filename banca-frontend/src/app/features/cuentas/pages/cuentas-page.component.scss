@@ -1,0 +1,20 @@
+.actions-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+td small {
+  display: block;
+  color: #64748b;
+}
+
+.status-active {
+  color: #166534;
+  font-weight: 600;
+}
+
+.status-inactive {
+  color: #991b1b;
+  font-weight: 600;
+}
